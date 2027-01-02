@@ -158,7 +158,7 @@ static bool read_int(const hal_port_t port, hal_sint_t value) {
     a pixel value with all 1 bits is a special value considered "off" for the raster and no power will be output
 */
 static bool read_pixel_data(const hal_port_t port, int bits_per_pixel, hal_real_t power) {
-    char data[8];
+    char data[9];
     long value = 0;
     unsigned int off = 0xFFFFFFFF >> (32 - bits_per_pixel);
     unsigned int max = off - 1;

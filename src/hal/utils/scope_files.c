@@ -592,7 +592,7 @@ void read_log_file(char *filename)
                 qa.name = channel_names[i];
                 qa.qtype = HAL_QTYPE_PARAM;
                 if (0 == hal_getref_p(&qa)) {
-                    chan->data_source_type = 0;
+                    chan->data_source_type = 2;
                     chan->data_source = hal_reference_unmap(qa.pp.ref.u);
                     chan->data_type = qa.pp.type;
                     chan->name = qa.name;

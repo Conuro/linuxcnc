@@ -285,8 +285,14 @@ static char *parameter_generator(const char *text, int state)
     }
 
     const char *name;
-    for(; idx < gdl.n; idx++) {
+    for(; idx < gdl.n; idx += !aliased) {
         if(!aliased) {
+            if(!writer_match(gdl.data[idx].dir, match_writers)) {
+                continue;
+            }
+            if(!direction_match(gdl.data[idx].dir, match_direction)) {
+                continue;
+            }
             if(gdl.data[idx].alias) {
                 name = gdl.data[idx].alias;
                 aliased = 1;
@@ -298,16 +304,8 @@ static char *parameter_generator(const char *text, int state)
             aliased = 0;
         }
 
-        if(!writer_match(gdl.data[idx].dir, match_writers)) {
-            idx -= aliased;
-            continue;
-        }
-        if(!direction_match(gdl.data[idx].dir, match_direction)) {
-            idx -= aliased;
-            continue;
-        }
 	if(!strncmp(text, name, len)) {
-            idx += 1 - aliased;
+            idx += !aliased;
             return strdup(name);
         }
     }
@@ -316,7 +314,7 @@ static char *parameter_generator(const char *text, int state)
 
 static int genfunct_cb(hal_query_t *q, void *arg)
 {
-    gendata_add((gendata_list_t *)arg, q->name, q->callerdata.sival);
+    gendata_add((gendata_list_t *)arg, q->name, q->funct.users);
     return 0;
 }
 
@@ -327,7 +325,6 @@ static char *funct_generator_common(const char *text, int state, int inuse) {
     if(!state) { // Initial state, fill generator data
         gendata_clr(&gdl);
         hal_query_t q = {};
-        q.callerdata.sival = inuse;
         hal_list_funct(&q, genfunct_cb, &gdl);
         idx = 0;
         len = strlen(text);
@@ -558,8 +555,17 @@ static char *pin_generator(const char *text, int state)
     }
 
     const char *name;
-    for(; idx < gdl.n; idx++) {
+    for(; idx < gdl.n; idx += !aliased) {
         if(!aliased) {
+            if(!writer_match(gdl.data[idx].dir, match_writers)) {
+                continue;
+            }
+            if(!direction_match(gdl.data[idx].dir, match_direction)) {
+                continue;
+            }
+            if(match_type != HAL_TYPE_UNSPECIFIED && match_type != gdl.data[idx].type) {
+                continue;
+            }
             if(gdl.data[idx].alias) {
                 name = gdl.data[idx].alias;
                 aliased = 1;
@@ -571,20 +577,8 @@ static char *pin_generator(const char *text, int state)
             aliased = 0;
         }
 
-        if(!writer_match(gdl.data[idx].dir, match_writers)) {
-            idx -= aliased;
-            continue;
-        }
-        if(!direction_match(gdl.data[idx].dir, match_direction)) {
-            idx -= aliased;
-            continue;
-        }
-        if(match_type != HAL_TYPE_UNSPECIFIED && match_type != gdl.data[idx].type) {
-            idx -= aliased;
-            continue;
-        }
 	if(!strncmp(text, name, len)) {
-            idx += 1 - aliased;
+            idx += !aliased;
             return strdup(name);
         }
     }
